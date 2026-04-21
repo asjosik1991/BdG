@@ -724,6 +724,84 @@ def hyper_tree_comparison():
 
     return
 
+def plot_variance_on_q():
+    
+    "Calculations"
+    q1=3
+    q2=4
+    q3=5
+    p=8
+    l1=6
+    l2=11
+    t=1
+    V=1
+    mu=0
+    T=0.01
+    
+    hypersample1=hbdg.centered_HL_hypertiling(p,q1,l1) 
+    h_sample1=hbdg.HyperBdG(hypersample1,V,T,mu)
+    h_sample1.BdG_cycle()
+    r_Delta1, r_sigma1=h_sample1.get_radial_Delta()
+    
+    hypersample2=hbdg.centered_HL_hypertiling(p,q2,l1) 
+    h_sample2=hbdg.HyperBdG(hypersample2,V,T,mu)
+    h_sample2.BdG_cycle()
+    r_Delta2, r_sigma2=h_sample2.get_radial_Delta()
+    
+    hypersample3=hbdg.centered_HL_hypertiling(p,q3,l1) 
+    h_sample3=hbdg.HyperBdG(hypersample3,V,T,mu)
+    h_sample3.BdG_cycle()
+    r_Delta3, r_sigma3=h_sample3.get_radial_Delta()
+    
+    # CT1=tree.Caylee_tree(q, l1, V, T, mu)
+    # CT1.BdG_cycle()
+    # r_CDelta1=CT1.Delta
+    
+    # hypersample3=hbdg.centered_HL(l2) 
+    # h_sample2=hbdg.HyperBdG(hypersample3,V,T,mu)
+    # h_sample2.BdG_cycle()
+    # r_Delta2, r_sigma2=h_sample2.get_radial_Delta()
+    
+    # CT2=tree.Caylee_tree(q, l2, V, T, mu)
+    # CT2.BdG_cycle()
+    # r_CDelta2=CT2.Delta
+    
+    
+    "Plots"
+    fig, axs = plt.subplots(figsize=(3.4, 2.5), layout='constrained',dpi=1000)
+    fig.get_layout_engine().set(w_pad=2 / 72, h_pad=10 / 72, hspace=0, wspace=0)
+    plt.rc('font', family = 'serif', serif = 'cmr10')
+    rc('text', usetex=True)
+    
+    plt.plot(r_Delta1, label="$q=3$, $\Delta$", linewidth=1.1,color="lightblue")
+    plt.plot(r_Delta2, label="$q=4$, $\Delta$", linewidth=1.1,color="cornflowerblue")
+    plt.plot(r_Delta3, label="$q=5$, $\Delta$", linewidth=1.1,color="royalblue")
+    plt.plot(r_sigma1, label="$q=3$, $\sigma$", linewidth=1.1,color="lightsalmon")
+    plt.plot(r_sigma2, label="$q=4$, $\sigma$", linewidth=1.1,color="coral")
+    plt.plot(r_sigma3, label="$q=5$, $\sigma$", linewidth=1.1,color="indianred")
+    
+
+    plt.locator_params(nbins=5)
+    axs.xaxis.set_major_locator(MaxNLocator(integer=True))
+    axs.set_xlabel(r'Distance from the center', fontsize=8)
+    axs.set_ylabel(r'$\Delta$', fontsize=8,labelpad=1)
+    axs.tick_params(labelsize=8)
+    #axs.set_box_aspect(1)
+    axs.set_title(r"Radial $\Delta$ and $\sigma$", fontsize=12)
+    plt.legend(fontsize=8,loc="upper left")
+    
+    #axs[1,0].legend(fontsize=8)
+
+    
+    # axs[0,0].text(-0.1,1.08,'a)', transform=axs[0,0].transAxes, fontsize=10, fontstyle='oblique')
+    # axs[0,0].set_box_aspect(1)
+
+    #plt.show()
+    
+    filename="sigma_comparison.pdf"
+    plt.savefig(filename)
+    plt.close()
+
 
 
 def main():
@@ -735,6 +813,7 @@ def main():
     #plot_comparison_profiles()                 #Fig.6
     #compare_effective_trees()                  #Fig.7
     #hyperbolic_sketch()
-    hyper_tree_comparison()
+    #hyper_tree_comparison()
+    plot_variance_on_q()
 
 main()

@@ -67,11 +67,7 @@ def BCS_gap(dos, mu, T, V=1, Delta_seed=1):
 
 def BCS_gap_hyper(mu, T, Emin, Emax, V=1,Delta_seed=1):
     
-    # def dos(s):
-    #     return 1/(4*np.pi)
-    
     def dos(s):
-        #print(1/(4*np.pi)*np.tanh(np.pi*np.sqrt(s-0.25)))
         if s>=0.25:
             return 1/(4*np.pi)*np.tanh(np.pi*np.sqrt(s-0.25))
         else:
@@ -79,7 +75,6 @@ def BCS_gap_hyper(mu, T, Emin, Emax, V=1,Delta_seed=1):
     
     def gap_kernel(Delta):
         def func(u):
-            #print("gap kernel test", Delta, V, mu, T, u, dos(u-mu),dos(u)*np.tanh(np.sqrt((u-mu)**2+Delta**2)/(2*T))/(2*np.sqrt((u-mu)**2+Delta**2)))
             return Delta*V*dos(u)*np.tanh(np.sqrt((u-mu)**2+Delta**2)/(2*T))/(2*np.sqrt((u-mu)**2+Delta**2))
         return func
           
@@ -131,7 +126,6 @@ def plot_DoS(dos, energy_range):
     print(energy_range)
     for s in energy_range:
         dos_array.append(dos(s))
-        #print(dos(s))
     plt.rc('font', family = 'serif', serif = 'cmr10')
     rc('text', usetex=True)
     fig, ax = plt.subplots(figsize=(9.6,7.2))

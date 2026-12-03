@@ -1,26 +1,6 @@
 import numpy as np
 from scipy import integrate
 
-
-def bethe_dos(q,s):
-    if abs(s)<2*np.sqrt(q):
-        #print("check", abs(s), 2*np.sqrt(q))
-        return (q+1)/(2*np.pi)*np.sqrt(4*q-s**2)/((q+1)**2-s**2)
-    else:
-        #print("check2", abs(s), 2*np.sqrt(q))
-        return 0
-
-def aprx_hyp_dos(bs, s, eps=10**(-4)): #data can be taken from arXiv:2304.02382
-    
-    z=s-1j*eps
-    if np.imag(np.sqrt(z**2-4*bs[0]))<0:
-        G=(z-np.sqrt(z**2-4*bs[0]))/(2*bs[0])
-    else:
-        G=(z+np.sqrt(z**2-4*bs[0]))/(2*bs[0])
-    for i in range(len(bs)-1):
-        G=1/(z-bs[i+1]*G)
-    return np.imag(G)/np.pi
-
 def BCS_gap(dos, mu, T, V=1):
     
     def gap_kernel(Delta):

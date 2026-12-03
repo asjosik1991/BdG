@@ -143,13 +143,10 @@ class BCS_hyper:
     
     def effective_H(self,m):
         
-        
-        #dr = self.rgrid[1] - self.rgrid[0]
         npts = len(self.rgrid)
         H = np.zeros((npts, npts), dtype=np.float64)
         
         # Helper for repeated factor:
-        #    c(r) = 1 / sinh(r),   d(r) = 1 / sinh^2(r).
         def d(r): return np.exp(2*r)
         
         for i in range(npts):
@@ -187,19 +184,15 @@ class BCS_hyper:
         gap=np.zeros(npts)
         m_max_new=0
         for m in self.m_array:
-            #print("m=",m)
             BdG_H=self.effective_BdG(m,Delta)
             spectra, vectors = eigh(BdG_H,subset_by_value=[self.e_min, self.e_max])
             N_spec=len(spectra)
-            # if N_spec>0:
-            #     print(m, N_spec, np.min(spectra), np.max(spectra))
             if N_spec==0:
                 #print("no energies in given range", m)
                 continue
             F_weight=np.ones(N_spec)-2*self.F(spectra)
             vectors_up=vectors[self.N:,:]
             vectors_down=vectors[:self.N,:]
-            #vectors_up, vectors_down=self.normalize_vectors(vectors)
                             
             if m==0:
                 #print("number of eigenstates for m=0", N_spec)
@@ -243,7 +236,7 @@ class BCS_hyper:
         plt.plot(self.rgrid, self.Delta)
 
         plt.title("Hyper disc", fontsize=20)
-        #plt.title("Bethe lattice DoS", fontsize=20)
+
 
         plt.show()
         plt.close()
@@ -253,11 +246,11 @@ def plot_boundary_state(): #plot
     "Calculution"
     r_min = 0  # small radius near zero (to avoid singularity)
     r_max = 4     # "radius" of the hyperbolic disk
-    nr   = 400    # number of radial steps
+    nr   = 100    # number of radial steps
     rgrid = np.linspace(r_min, r_max, nr) 
 
     
-    T=0.1
+    T=0.02
     V=0.5
     e_min=-0.2
     e_max=0.2
@@ -268,109 +261,121 @@ def plot_boundary_state(): #plot
         print("test completed")
     else:
         print("no file found")
-        m_array=np.linspace(0.17,0.23,600)
+        m_array=np.linspace(0.17,0.23,100)
         disc=BCS_hyper(r_max, r_min, m_array, nr, V,T, mu, e_min, e_max)
         disc.BdG_cycle()
         Delta1=disc.Delta
         np.save("Delta1",Delta1)
-    
-    # if os.path.isfile("Delta2.npy"):
-    #     Delta2=np.load("Delta2.npy")
-    #     print("test completed")
-    # else:
-    #     m_array=np.linspace(0,0.4,1600)
-    #     disc=BCS_hyper(r_max, r_min, m_array, nr, V,T, mu, e_min, e_max)
-    #     disc.BdG_cycle()
-    #     Delta2=disc.Delta
-    #     np.save("Delta2",Delta2)
-    
-    # if os.path.isfile("Delta3.npy"):
-    #     Delta3=np.load("Delta3.npy")
-    #     print("test completed")
-    # else:
-    #     m_array=np.linspace(0,0.4,4000)
-    #     disc=BCS_hyper(r_max, r_min, m_array, nr, V,T, mu, e_min, e_max)
-    #     disc.BdG_cycle()
-    #     Delta3=disc.Delta
-    #     np.save("Delta3",Delta3)
     
     "Plotting"
     plt.rc('font', family = 'serif', serif = 'cmr10')
     rc('text', usetex=True)
     fig, ax = plt.subplots(figsize=(3.4,2.5),dpi=1000,layout='constrained')
     ax.locator_params(nbins=7)
-    #ax.xaxis.set_major_locator(MaxNLocator(integer=True))
     plt.xticks(fontsize=8)
     plt.yticks(fontsize=8)
     plt.ylabel(r'$\Delta$',fontsize=8,labelpad=1)
     plt.xlabel(r'x',fontsize=8,labelpad=1)
     plt.title(r"Superconducting state", fontsize=12,y=1.02)
     
-    #plt.plot(rgrid,Delta1, linewidth=1.1,color='slateblue',label="$d\kappa_m=5\cdot 10^{-4}$")
     plt.plot(rgrid,Delta1, linewidth=1.1,color='royalblue',label="$d\kappa_m=2.5\cdot 10^{-4}$")
-    #plt.legend(fontsize=8)
-    #plt.plot(rgrid,disc.Delta3, linewidth=1.1,color='navy',label="$d\kappa_m=10^{-5}$")
     
-    
-    plt.show()
-    # filename="hyperbolic_boundary_state.pdf"
-    # plt.savefig(filename)
-    # plt.close()
+    #plt.show()
+    filename="hyperbolic_boundary_state.pdf"
+    plt.savefig(filename)
+    plt.close()
     
     return
 
-def plot_eigenstates():
-    
-    def apx_solution(x,x_0,n):
-        if x>x_0: 
-            return 0
-        else:
-            return -np.exp(x-x_0)*np.sqrt(2)/np.sqrt(x_0)*np.sin(np.pi*n*x/x_0)
-        
-        
-    r_min = 0  # small radius near zero (to avoid singularity)
-    r_max = 4     # "radius" of the hyperbolic disk
-    nr   = 400   # number of radial steps
-    #nm  = 15000     # solve for m = 0..5    
-    m=15
-    rgrid, eigvals, eigvecs = solve_radial_equation_hyperbolic(m, r_min, r_max, nr)
-    print(f"m = {m}, first 5 eigenvalues ~ {eigvals[:5]}")
-    n=1
-    x_0=3
-    print(eigvals[n])
-    apx_state=np.zeros(len(rgrid))
-    for i in range(len(rgrid)):
-        apx_state[i]=apx_solution(rgrid[i],x_0,n)
-    
-    "Plotting"
-    plt.rc('font', family = 'serif', serif = 'cmr10')
-    rc('text', usetex=True)
-    fig, ax = plt.subplots(figsize=(3.4,2.5),dpi=1000,layout='constrained')
-    ax.locator_params(nbins=7)
-    #ax.xaxis.set_major_locator(MaxNLocator(integer=True))
-    plt.xticks(fontsize=8)
-    plt.yticks(fontsize=8)
-    #plt.ylabel(r'$\Delta$',fontsize=8,labelpad=1)
-    plt.xlabel(r'x',fontsize=8,labelpad=1)
-    plt.title(r"Eigenstates", fontsize=12,y=1.02)
-    plt.plot(rgrid,np.exp(rgrid)*eigvecs[:, n], linewidth=1.1,color='royalblue', label="$\kappa_m=5$")
-    #plt.plot(rgrid,apx_state, linewidth=1.1,color='coral', label="WKB, $x_0=3$")
-    plt.legend(fontsize=8)
+def plot_eigenstates(
+    filename="example_WKB_states.pdf",
+    use_tex=True,
+):
 
-    
-    plt.show()
-    
-    # filename="example_WKB_states.pdf"
-    # plt.savefig(filename)
-    # plt.close()
-    
-   
-    return
+    r_min = 0.0
+    r_max = 4.0
+    nr = 1000
+    kappa = 0.4
+    n = 5
 
-def main():
-    
-    plot_boundary_state()
-    #plot_eigenstates()
+    x, eigvals, eigvecs = solve_radial_equation_hyperbolic(
+        kappa, r_min, r_max, nr
+    )
 
-if __name__ == "__main__":
-    main()
+    dx = x[1] - x[0]
+    energy = float(np.real(eigvals[n - 1]))
+
+    f = np.real(eigvecs[:, n - 1]).copy()
+    f /= np.sqrt(dx * np.sum(f**2))
+
+    if f[0] < 0:
+        f *= -1
+
+    # Physical radial profile, with constant angular normalization omitted.
+    exact_state = np.exp(x / 2.0) * f
+
+    # Classical turning point: kappa**2 * exp(2*x0) + 1/4 = energy.
+    x0 = 0.5 * np.log((energy - 0.25) / kappa**2)
+
+    # Rigid-wall approximation.
+    apx_state = np.where(
+        x <= x0,
+        np.sqrt(2.0 / x0)
+        * np.exp(x / 2.0)
+        * np.sin(np.pi * n * x / x0),
+        0.0,
+    )
+
+    i0 = np.argmin(np.abs(x - x0))
+
+    with plt.rc_context():
+        plt.rcdefaults()
+        plt.rcParams.update({
+            "font.family": "serif",
+            "font.serif": ["cmr10"],
+            "mathtext.fontset": "cm",
+            "axes.formatter.use_mathtext": True,
+            "text.usetex": use_tex,
+        })
+
+        fig, ax = plt.subplots(
+            figsize=(3.4, 2.5),
+            dpi=1000,
+            layout="constrained",
+        )
+
+        ax.locator_params(nbins=7)
+        ax.tick_params(axis="both", labelsize=8)
+        ax.set_xlabel(r"$x$", fontsize=8, labelpad=1)
+        ax.set_title("Eigenstates", fontsize=12, y=1.02)
+
+        ax.plot(
+            x, exact_state,
+            linewidth=1.1,
+            color="royalblue",
+            label="exact solution",
+        )
+        ax.plot(
+            x, apx_state,
+            linewidth=1.1,
+            color="coral",
+            label="rigid-wall approximation",
+        )
+
+        ax.plot(
+            [x0, x0],
+            [0.0, exact_state[i0]],
+            linewidth=1.0,
+            linestyle="--",
+            color="plum",
+        )
+        ax.text(
+            x0 + 0.05, 0.1,
+            r"$x_0$",
+            fontsize=8,
+            color="plum",
+        )
+
+        ax.legend(loc="upper left", fontsize=8)
+        fig.savefig(filename)
+        plt.close(fig)

@@ -66,10 +66,8 @@ def construct_symmetric_block_matrix(matrices, matrices_d=None):
 
 def bethe_dos(q,s):
     if abs(s)<2*np.sqrt(q):
-        #print("check", abs(s), 2*np.sqrt(q))
         return (q+1)/(2*np.pi)*np.sqrt(4*q-s**2)/((q+1)**2-s**2)
     else:
-        #print("check2", abs(s), 2*np.sqrt(q))
         return 0
     
     
@@ -104,7 +102,6 @@ class effective_Caylee2type_HL:
     def local_DoS(self, energy):
         eps=0.01
         H=self.effective_H(0)
-        #print(np.round(H,4))
         spectra, vectors = eig(H)
         print(np.round(spectra,4))
         rho=0
@@ -124,38 +121,11 @@ class effective_Caylee2type_HL:
                 d2.append(2*d2[-1]-2*d2[-4]+d2[-5])
                 shells_size.append(d2[-1]+d2[-5])
                 d1.append(shells_size[-1]-d2[-1])
-        
-        # #test to reproduce usual Caylee tree
-        # shells_size=[1,3]
-        # while len(shells_size)<self.M+2:
-        #     shells_size.append(shells_size[-1]*2)
-        # d1=(self.M+2)*[0]
-        # d2=shells_size
-
-        
+               
         return shells_size, d2, d1
     
     def make_hops(self):
-        
-        # hops=[]
-        # hops_d=[]
-        # hop=np.array([[0,self.q+1]])
-        # hops.append(hop)
-        # hops_d.append(hop.T/3)
-        # k=1
-        # for i in range(self.M-k):
-        #     hop=np.zeros((2,2))
-        #     hop[0,1]=1
-        #     hop[1,0]=2*self.d1[k+i+1]/self.shells_size[k+i+1]
-        #     hop[1,1]=2*self.d2[k+i+1]/self.shells_size[k+i+1]
-        #     hops.append(hop)
-            
-        #     hop=np.zeros((2,2))
-        #     hop[0,1]=2
-        #     hop[1,0]=self.d1[k+i+1]/self.shells_size[k+i+1]
-        #     hop[1,1]=self.d2[k+i+1]/self.shells_size[k+i+1]
-        #     hops_d.append(hop)
-        
+             
         hops_d=[]    
         hops=[]
         hop=np.array([[0,np.sqrt(self.q+1)]])
@@ -652,38 +622,3 @@ def plot_phase_slice(BdG_sample, T_range, Delta_bulkinf=[], bulk=False, edge=Tru
         #plt.show()
         plt.savefig(figname+".pdf")
         plt.close()
-
-        
-    
-def main():
-    q=2
-    M=100
-    T=0.01
-    V=2
-    mu=2.8
-    
-    CT=Caylee_tree(q, M, V, T, mu)
-    CT.BdG_cycle()
-    CT.plot_Delta()
-    print(np.min(CT.Delta))
-   
-#     #CT.plot_local_DoS()
-    
-#     HL=effective_Caylee_HL(M, V, T, mu)
-#     HL.BdG_cycle()
-    
-    #HL.plot_Delta()
-   
-    #HL.plot_local_DoS()
-    
-    # HL=effective_Caylee2type_HL(M, V, T, mu)
-    # # HL.BdG_cycle()
-    # # HL.plot_Delta()
-    # H=HL.effective_H(0)
-    # for k in range(18):
-    #     H_test = np.linalg.matrix_power(H,2*k)
-    #     print(np.round(H_test[0,0],4))
-    # HL.plot_local_DoS()
-
-
-#main()

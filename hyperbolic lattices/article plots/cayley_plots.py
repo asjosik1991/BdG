@@ -1,5 +1,12 @@
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
 import numpy as np
-import hyper_aux.aux_functions as haux
+import auxillary_functions.aux_functions as haux
+import hyperbolic_BCS.hyperbolic_BCS as hyp_BCS
 from matplotlib import rc
 import networkx as nx
 import math
@@ -7,13 +14,13 @@ import matplotlib
 import matplotlib.pyplot as plt
 from matplotlib import rc
 from matplotlib import ticker
-import effective_models.Cayley_tree as tree
+import tree_models.Cayley_tree as tree
 from matplotlib.ticker import MaxNLocator
 import matplotlib.cm as cmap
 from matplotlib.patches import Arc
 from functools import lru_cache
 
-def plot_DoS_phasediag():     #Fig.1
+def plot_DoS_phasediag():     #Fig.2
    
     energy_range=np.linspace(-4.0, 4.0, num=150)
     dos_array=[]
@@ -45,8 +52,6 @@ def plot_DoS_phasediag():     #Fig.1
     fig.get_layout_engine().set(w_pad=0 / 72, h_pad=0 / 72, hspace=0, wspace=0)
     plt.rc('font', family = 'serif', serif = 'cmr10')
     rc('text', usetex=True)
-    # plt.xticks(fontsize=24)
-    # plt.yticks(fontsize=24)
     
     ax1.plot(energy_range, dos_array,linewidth=1.1,color='royalblue')
     ax1.locator_params(nbins=5)
@@ -63,7 +68,6 @@ def plot_DoS_phasediag():     #Fig.1
     ax2.tick_params(labelsize=6)
     ax2.set_box_aspect(1)
     ax2.set_title("Phase diagram", fontsize=10)
-    #ax2.set_title('b)', fontfamily='serif', loc='left', fontsize=26, y=1.15,x=-0.2)
     cbar=fig.colorbar(pcm, ax=ax2, shrink=0.9, location='top',pad=0)
     cbar.set_label(label=r'$\bar\Delta$',fontsize=8, rotation=0,x=1.01,labelpad=-6)
     cbar.ax.tick_params(labelsize=6)    
@@ -79,7 +83,7 @@ def plot_DoS_phasediag():     #Fig.1
     plt.close()
 
 
-def plot_phases():       #Fig.2
+def plot_phases():       #Fig.4
 
     "Calculation"
     q=2
@@ -89,7 +93,6 @@ def plot_phases():       #Fig.2
     mu=0
     l1=10
     l2=100
-    #l_array=np.array([4,5,6,7])
     T_array_bulk=np.linspace(0.001,0.014,50)
     
     
@@ -102,9 +105,6 @@ def plot_phases():       #Fig.2
         x=hyper['mu']
         y=hyper['T']
         Deltas=hyper['Deltas']
-        # print(x)
-        # print(y)
-        # print(Deltas)
         bulk_Delta_Bethe=np.zeros((len(y),len(x)))      
 
         for i in range(len(y)):
@@ -179,7 +179,6 @@ def plot_phases():       #Fig.2
     rc('text', usetex=True)
 
     ax1.locator_params(nbins=5)
-    #ax1.xaxis.set_major_locator(MaxNLocator(integer=True))
     ax1.tick_params(labelsize=8)
     ax1.set_ylabel(r'$\Delta$',fontsize=8,labelpad=0)
     ax1.set_xlabel(r'$T$',fontsize=8,labelpad=0)
@@ -188,25 +187,18 @@ def plot_phases():       #Fig.2
     ax1.plot(T_array,CDelta_bulk1, label="center", linewidth=1.1,color='orchid')
     ax1.legend(fontsize=8)
     ax1.set_title(str(l1)+" shells", fontsize=10)
-
-    #ax1.set_box_aspect(1)
     
     ax2.locator_params(nbins=5)
-    #ax2.xaxis.set_major_locator(MaxNLocator(integer=True))
     ax2.tick_params(labelsize=8)
-    #ax2.set_ylabel(r'$\Delta$',fontsize=26)
     ax2.set_xlabel(r'$T$',fontsize=8,labelpad=1)
 
     ax2.plot(T_array,CDelta_edge2, label='edge', linewidth=1.1,color='slategray')
     ax2.plot(T_array,CDelta_bulk2, label="center", linewidth=1.1,color='orchid')
     ax2.set_title(str(l2)+" shells", fontsize=10)
     ax2.legend(fontsize=8)
-    #ax2.set_box_aspect(1)
     
     ax3.locator_params(nbins=5)
-    #ax3.xaxis.set_major_locator(MaxNLocator(integer=True))
     ax3.tick_params(labelsize=8)
-    #ax2.set_ylabel(r'$\Delta$',fontsize=26)
     ax3.set_xlabel(r'$T$',fontsize=8,labelpad=1)
 
     ax3.plot(T_array_bulk,bCDelta_bulk1, label=str(lb1)+'shells', linewidth=1.1,color='lightcoral')
@@ -217,14 +209,10 @@ def plot_phases():       #Fig.2
     ax3.set_title("Bulk comparison", fontsize=10)
 
     ax3.legend(fontsize=8,loc='lower right')
-    #ax2.set_box_aspect(1)
     
     ax1.text(0,1.03,'a)', transform=ax1.transAxes, fontsize=10, fontstyle='oblique')
     ax2.text(0,1.03,'b)', transform=ax2.transAxes, fontsize=10, fontstyle='oblique')
     ax3.text(0,1.03,'c)', transform=ax3.transAxes, fontsize=10, fontstyle='oblique')
-
-
-    #plt.suptitle(r"Edge and center $\Delta$", fontsize=12)
 
     #plt.show()
     filename="cayley_tree_bulks.pdf"
@@ -233,7 +221,7 @@ def plot_phases():       #Fig.2
     
     return 
 
-def example_states_mu0():       #Fig.3
+def example_states_mu0():       #Fig.5
 
     "Calculation"
     q=2
@@ -264,25 +252,15 @@ def example_states_mu0():       #Fig.3
     ax1.set_ylabel(r'$\Delta$',fontsize=8,labelpad=1)
     ax1.set_xlabel(r'Distance from the center',fontsize=8,labelpad=1)
     ax1.plot(CT1.Delta, linewidth=1.1, label="Cayley tree", color='royalblue')
-    #ax1.legend(fontsize=8)
     ax1.set_title("a) \enspace\enspace\enspace\enspace" +str(l1)+" shells",fontsize=10,loc='left')
-    #ax1.set_box_aspect(1)
     
     ax2.xaxis.set_major_locator(MaxNLocator(nbins=5,integer=True))
-    #ax2.set_yticks([0.1, 0.01, 0.001])
-    #ax2.get_yaxis().set_major_formatter(matplotlib.ticker.ScalarFormatter())
 
     ax2.tick_params(labelsize=8)
-    #ax2.set_ylabel(r'$\Delta$',fontsize=26)
     ax2.set_xlabel(r'Distance from the center',fontsize=8,labelpad=1)
     ax2.semilogy(CT2.Delta, linewidth=1.1, label="Cayley tree", color='royalblue')
-    #ax2.legend(fontsize=8)
     ax2.set_title("b) \enspace\enspace\enspace\enspace" +str(l2)+" shells",fontsize=10,loc='left')
     ax2.yaxis.set_major_locator(ticker.LogLocator(base=10, numticks=3))    #ax2.yaxis.set_major_locator(MaxNLocator(nbins=5))
-    #ax2.set_box_aspect(1)
-    #print(CT2.Delta[0])
-    # ax1.text(0,1.03,'a)', transform=ax1.transAxes, fontsize=10, fontstyle='oblique')
-    # ax2.text(0,1.03,'b)', transform=ax2.transAxes, fontsize=10, fontstyle='oblique')
 
     #plt.show()
     filename="example_states_mu0.pdf"
@@ -292,7 +270,7 @@ def example_states_mu0():       #Fig.3
     return
 
 
-def example_states_different_mu():       #Fig.4
+def example_states_different_mu():       #Fig.6
 
     "Calculation"
     q=2
@@ -331,9 +309,7 @@ def example_states_different_mu():       #Fig.4
     axs[0,0].set_ylabel(r'$\Delta$',fontsize=8,labelpad=1)
     axs[0,0].set_xlabel(r'Distance from the center',fontsize=8,labelpad=1)
     axs[0,0].plot(CT1.Delta, linewidth=1.1, label="Cayley tree", color='royalblue')
-    #ax1.legend(fontsize=8)
     axs[0,0].set_title("a) \enspace\enspace\enspace\enspace$\mu=" +str(mu1)+"$",fontsize=10,loc='left')
-    #ax1.set_box_aspect(1)
     
 
 
@@ -343,9 +319,7 @@ def example_states_different_mu():       #Fig.4
     axs[0,1].set_ylabel(r'$\Delta$',fontsize=8,labelpad=1)
     axs[0,1].set_xlabel(r'Distance from the center',fontsize=8,labelpad=1)
     axs[0,1].plot(CT2.Delta, linewidth=1.1, label="Cayley tree", color='royalblue')
-    #ax1.legend(fontsize=8)
     axs[0,1].set_title("b) \enspace\enspace\enspace\enspace$\mu=" +str(mu2)+"$",fontsize=10,loc='left')
-    #ax1.set_box_aspect(1)
     
     axs[1,0].locator_params(nbins=5)
     axs[1,0].xaxis.set_major_locator(MaxNLocator(nbins=5,integer=True))
@@ -353,7 +327,6 @@ def example_states_different_mu():       #Fig.4
     axs[1,0].set_ylabel(r'$\Delta$',fontsize=8,labelpad=1)
     axs[1,0].set_xlabel(r'Distance from the center',fontsize=8,labelpad=1)
     axs[1,0].plot(CT3.Delta, linewidth=1.1, label="Cayley tree", color='royalblue')
-    #ax1.legend(fontsize=8)
     axs[1,0].set_title("c) \enspace\enspace\enspace\enspace$\mu=" +str(mu3)+"$",fontsize=10,loc='left')
     
     
@@ -363,7 +336,6 @@ def example_states_different_mu():       #Fig.4
     axs[1,1].set_ylabel(r'$\Delta$',fontsize=8,labelpad=1)
     axs[1,1].set_xlabel(r'Distance from the center',fontsize=8,labelpad=1)
     axs[1,1].plot(CT4.Delta, linewidth=1.1, label="Cayley tree", color='royalblue')
-    #ax1.legend(fontsize=8)
     axs[1,1].set_title("d) \enspace\enspace\enspace\enspace$\mu=" +str(mu4)+"$",fontsize=10,loc='left')
 
     #plt.show()
@@ -373,7 +345,7 @@ def example_states_different_mu():       #Fig.4
     
     return
 
-def plot_phases_nonzero_mu():       #Fig.2
+def plot_phases_nonzero_mu():       #Fig.7
 
     "Calculation"
     q=2
@@ -383,7 +355,6 @@ def plot_phases_nonzero_mu():       #Fig.2
     mu1=1.1
     mu2=2.76
     l=100
-    #l_array=np.array([4,5,6,7])
 
     T1_array=np.linspace(0.0001,0.012,50)
     T2_array=np.linspace(0.0001,0.006,50)
@@ -397,9 +368,6 @@ def plot_phases_nonzero_mu():       #Fig.2
         x=hyper['mu']
         y=hyper['T']
         Deltas=hyper['Deltas']
-        # print(x)
-        # print(y)
-        # print(Deltas)
         bulk_Delta_Bethe1=np.zeros((len(y),len(x)))      
 
         for i in range(len(y)):
@@ -412,16 +380,11 @@ def plot_phases_nonzero_mu():       #Fig.2
         x=hyper['mu']
         y=hyper['T']
         Deltas=hyper['Deltas']
-        # print(x)
-        # print(y)
-        # print(Deltas)
         bulk_Delta_Bethe2=np.zeros((len(y),len(x)))      
 
         for i in range(len(y)):
             for j in range(len(x)):
                 bulk_Delta_Bethe2[i,j]=Deltas[(V,y[i],x[j])]
-    #print(bulk_Delta_Bethe)
-    
     
     
     CDelta_bulk1=[]
@@ -456,7 +419,6 @@ def plot_phases_nonzero_mu():       #Fig.2
     rc('text', usetex=True)
 
     ax1.locator_params(nbins=3)
-    #ax1.xaxis.set_major_locator(MaxNLocator(integer=True))
     ax1.tick_params(labelsize=8)
     ax1.set_ylabel(r'$\Delta$',fontsize=8,labelpad=0)
     ax1.set_xlabel(r'$T$',fontsize=8,labelpad=0)
@@ -468,12 +430,9 @@ def plot_phases_nonzero_mu():       #Fig.2
     ax1.legend(fontsize=8)
     ax1.set_title("$\mu="+str(mu1)+"$", fontsize=10)
 
-    #ax1.set_box_aspect(1)
     
     ax2.locator_params(nbins=3)
-    #ax2.xaxis.set_major_locator(MaxNLocator(integer=True))
     ax2.tick_params(labelsize=8)
-    #ax2.set_ylabel(r'$\Delta$',fontsize=26)
     ax2.set_xlabel(r'$T$',fontsize=8,labelpad=1)
 
     ax2.plot(T2_array,CDelta_edge2, label=r'$\Delta_\mathrm{max}$', linewidth=1.1,color='slategray')
@@ -481,15 +440,10 @@ def plot_phases_nonzero_mu():       #Fig.2
     ax2.plot(T2_array,bulk_Delta_Bethe2[:,0], label='Bethe lattice', linewidth=1.1,color='deeppink')
 
     ax2.set_title("$\mu="+str(mu2)+"$", fontsize=10)
-    #ax2.legend(fontsize=8)
-    #ax2.set_box_aspect(1)
-
     
     ax1.text(0,1.04,'a)', transform=ax1.transAxes, fontsize=10, fontstyle='oblique')
     ax2.text(0,1.04,'b)', transform=ax2.transAxes, fontsize=10, fontstyle='oblique')
 
-
-    #plt.suptitle(r"Edge and center $\Delta$", fontsize=12)
 
     #plt.show()
     filename="cayley_tree_center_maxDelta.pdf"
@@ -498,7 +452,7 @@ def plot_phases_nonzero_mu():       #Fig.2
     
     return
 
-def plot_Cayley_phasediag():     #Fig.1
+def plot_Cayley_phasediag():     #Fig.8
    
     mu_array=np.linspace(-4, 4, num=150)
     T_array=np.linspace(0.001, 0.05, num=200)
@@ -524,8 +478,6 @@ def plot_Cayley_phasediag():     #Fig.1
     fig.get_layout_engine().set(w_pad=0 / 72, h_pad=0 / 72, hspace=0, wspace=0)
     plt.rc('font', family = 'serif', serif = 'cmr10')
     rc('text', usetex=True)
-    # plt.xticks(fontsize=24)
-    # plt.yticks(fontsize=24)
     
     pcm=ax1.imshow(CDelta_bulk, vmin=CDelta_bulk.min(), vmax=CDelta_edge.max(), origin='lower', extent=[x.min(), x.max(), y.min(), y.max()], aspect = np.abs((x.max() - x.min())/(y.max() - y.min())))
     ax1.locator_params(nbins=5)
@@ -542,7 +494,6 @@ def plot_Cayley_phasediag():     #Fig.1
     ax2.tick_params(labelsize=6)
     ax2.set_box_aspect(1)
     ax2.set_title("Maximum $\Delta$", fontsize=10)
-    #ax2.set_title('b)', fontfamily='serif', loc='left', fontsize=26, y=1.15,x=-0.2)
     cbar=fig.colorbar(pcm, ax=[ax1,ax2], shrink=0.6, location='top',pad=0.1)
     cbar.set_label(label=r'$\Delta$',fontsize=8, rotation=0,x=1.05,labelpad=-6)
     cbar.ax.tick_params(labelsize=6)    
@@ -587,16 +538,13 @@ def plot_phase_uniform():
     ax1.set_ylabel(r'$\Delta$',fontsize=8,labelpad=1)
     ax1.set_xlabel(r'Distance from the center',fontsize=8,labelpad=1)
     ax1.plot(T_array, Delta_array, linewidth=1.1, label="Cayley tree", color='royalblue')
-    #ax1.legend(fontsize=8)
-    #ax1.set_title("a) \enspace\enspace\enspace\enspace" +str(l1)+" shells",fontsize=10,loc='left')
-    #ax1.set_box_aspect(1)
     
 
 
-    plt.show()
-    # filename="example_states_mu0.pdf"
-    # plt.savefig(filename)
-    # plt.close()
+    #plt.show()
+    filename="example_states_mu0.pdf"
+    plt.savefig(filename)
+    plt.close()
     
     return
 
@@ -842,20 +790,15 @@ def combined_figure_shells():
     G1 = nx.balanced_tree(r=branching1, h=shells1)
     root = 0
     
-    #shells=6,
-    #dr=1.0,
-    #node_size=55,
-    #edge_alpha=0.6,
     arc_lw=1.6
     arc_alpha=0.9
     total_span = 4*math.pi/3 # ~240°
     center_angle = -math.pi/2  # grow downward
     left_cmap_name="Blues"
     right_cmap_name="Oranges"
-    #title="Binary subtree in a wedge"
     branching2 = 2
     G2 = nx.balanced_tree(r=branching2, h=shells2)
-    #root = 0
+
 
     def children_of2(u, parent):
         for v in G2.neighbors(u):
@@ -1068,15 +1011,15 @@ def combined_figure_shells():
     
 
 def main():
-    #plot_DoS_phasediag()
-    #plot_phases()
-    #example_states_mu0()
-    #example_states_different_mu()
-    #plot_phases_nonzero_mu()
-    #plot_Cayley_phasediag()
-    #plot_phase_uniform()
-    combined_figure_shells()
 
-
+    #plot_DoS_phasediag()            #Fig.2
+    #combined_figure_shells()        #Fig.3
+    #plot_phases()                   #Fig.4
+    #example_states_mu0()            #Fig.5
+    #example_states_different_mu()   #Fig.6
+    #plot_phases_nonzero_mu()        #Fig.7
+    #plot_Cayley_phasediag()         #Fig.8
+    #hyp_BCS.plot_eigenstates()       #Fig.10
+    hyp_BCS.plot_boundary_state()   #Fig.11
     
 main()

@@ -1,7 +1,7 @@
 import numpy as np
 import Hyperbolic_BdG as hbdg
 import matplotlib.pyplot as plt
-import effective_models.Cayley_tree as tree
+import tree_models.Cayley_tree as tree
 
 def main():
 
@@ -14,9 +14,7 @@ def main():
     mu=0
     
     #hypersample=hbdg.HyperLattice(p,q,l,t) #Hyperbolic lattice
-
-    #hypersample=hbdg.HyperLattice(p,q,l,t, loadfile="adjs for h_lattices/8_3_256sites.mtx") #Hyperbolic lattice
-    
+ 
     #plot phase diagram
     # V_array=[2]
     # T_array=np.linspace(0.01, 0.3, num=30)
@@ -55,14 +53,6 @@ def main():
     Delta3=HL.Delta
 
     hbdg.plot_Deltas(Delta1, Delta2, Delta3)
-    # H=hypersample.hamiltonian
-    # for k in range(18):
-    #     H_test_old=np.linalg.matrix_power(H,2*k)
-    #     H_test = np.linalg.matrix_power(H,2*(k+1))
-    #     print(np.round(H_test[0,0]/H_test_old[0,0],4), "k=", k)
-
-
-
 
 
          

@@ -138,17 +138,12 @@ class centered_HL:
         H=np.block([[H, np.matrix(L).T], [np.matrix(L), np.zeros((3,3))]])
 
         for n in range(self.l-1):
-            #print(s)
-            #print("shell_list", self.shell_list)
             Ns_old=len(s)
             s, L = self.make_next_shell(s)
-            #L_arrays.append(L)
             Ns=len(s)
             Lnormed=np.block([np.zeros((Ns,self.N-Ns_old)),np.matrix(L)])
             self.shell_list.append(list(range(self.N,self.N+Ns)))
             self.N=self.N+Ns
-            #print(L)
-            #print(H.shape, np.matrix(L).shape, np.matrix(L).T.shape,np.zeros((Ns,Ns)).shape )
             H=np.block([[H, Lnormed.T], [Lnormed, np.zeros((Ns,Ns))]])
         
         if np.max(np.abs(H-H.T))==0:  

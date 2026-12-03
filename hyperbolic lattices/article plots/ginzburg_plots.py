@@ -1,7 +1,13 @@
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
 import numpy as np
-import hyper_aux.aux_functions as haux
+import auxillary_functions.aux_functions as haux
 import Hyperbolic_BdG as hbdg
-import effective_models.Cayley_tree as tree
+import tree_models.Cayley_tree as tree
 import matplotlib.patches as mpatches
 
 import networkx as nx
@@ -19,6 +25,7 @@ import matplotlib as mpl
 
 import matplotlib.cm as cmap
 palette = ["#81b29a", "#f2cc8f", "#e07a5f"]
+
 
 def plot_graph(adjacent_matrix, center_coords, p, ax_plot, colors=[]):
     """
@@ -105,10 +112,7 @@ def plot_conformal_tiling(ax, tiling, k, nlayers, delta=1.845, squash=True, wrap
 
             # Color by reflection level
             poly_layer = tiling.get_reflection_level(idx)
-            #poly_layer=tiling.get_layer(idx)
             facecolor = generate_color_palette('Blues', nlayers + 5)[poly_layer]
-            #facecolor = 'white'
-
 
             # Apply second conformal transformation
             if wrap:
@@ -119,7 +123,7 @@ def plot_conformal_tiling(ax, tiling, k, nlayers, delta=1.845, squash=True, wrap
                                         facecolor=facecolor, edgecolor="black", linewidth=0.15)
             ax.add_patch(patch)
 
-def plot_DoS_phasediag():     #Fig.1
+def plot_DoS_phasediag():
     
     "Calculations"
     energy_range=np.linspace(-4.0, 4.0, num=150)
@@ -152,8 +156,6 @@ def plot_DoS_phasediag():     #Fig.1
     fig.get_layout_engine().set(w_pad=0 / 72, h_pad=0 / 72, hspace=0, wspace=0)
     plt.rc('font', family = 'serif', serif = 'cmr10')
     rc('text', usetex=True)
-    # plt.xticks(fontsize=24)
-    # plt.yticks(fontsize=24)
     
     ax1.plot(energy_range, dos_array,linewidth=1.1,color='royalblue')
     ax1.locator_params(nbins=5)
@@ -170,7 +172,6 @@ def plot_DoS_phasediag():     #Fig.1
     ax2.tick_params(labelsize=6)
     ax2.set_box_aspect(1)
     ax2.set_title("Phase diagram", fontsize=10)
-    #ax2.set_title('b)', fontfamily='serif', loc='left', fontsize=26, y=1.15,x=-0.2)
     cbar=fig.colorbar(pcm, ax=ax2, shrink=0.9, location='top',pad=0)
     cbar.set_label(label=r'$\bar\Delta$',fontsize=8, rotation=0,x=1.01,labelpad=-6)
     cbar.ax.tick_params(labelsize=6)    
@@ -187,7 +188,7 @@ def plot_DoS_phasediag():     #Fig.1
     plt.savefig(filename)
     plt.close()
 
-def plot_hyper_lattices():    #Fig.2
+def plot_hyper_lattices():
     
     "Calculations"
     q=2
@@ -230,7 +231,6 @@ def plot_hyper_lattices():    #Fig.2
 
     axs[0,0].locator_params(nbins=5)
     axs[0,0].xaxis.set_major_locator(MaxNLocator(integer=True))
-    #axs[0,0].set_xlabel(r'Distance from the center', fontsize=22)
     axs[0,0].set_ylabel(r'$\Delta$', fontsize=8,labelpad=1)
     axs[0,0].tick_params(labelsize=8)
     axs[0,0].set_box_aspect(1)
@@ -248,7 +248,6 @@ def plot_hyper_lattices():    #Fig.2
     axs[1,0].tick_params(labelsize=8)
     axs[1,0].set_box_aspect(1)
     axs[1,0].set_title("11 shells", fontsize=10)
-    #axs[1,0].legend(fontsize=8)
 
     
     colormap=plt.cm.plasma
@@ -289,7 +288,7 @@ def plot_hyper_lattices():    #Fig.2
     plt.savefig(filename)
     plt.close()
 
-def plot_slice_phase_diagram():   #Fig.3
+def plot_slice_phase_diagram():
     "Calculation"
     q=2
     p=8
@@ -344,7 +343,7 @@ def plot_slice_phase_diagram():   #Fig.3
     plt.savefig(filename)
     plt.close()
 
-def plot_various_M():       #Fig.4
+def plot_various_M():
 
     "Calculation"
     q=2
@@ -353,7 +352,6 @@ def plot_various_M():       #Fig.4
     V=1
     mu=0
     l_array=np.array([4,5,6,7,8,9,10,11])
-    #l_array=np.array([4,5,6,7])
 
     Delta_bulk1=[]
     Delta_edge1=[]
@@ -413,20 +411,16 @@ def plot_various_M():       #Fig.4
     ax1.plot(l_array,Delta_bulk1, label="\{8,3\} lattice, center", linewidth=1.1,color='firebrick')
     ax1.plot(l_array,CDelta_edge1, label='Cayley tree, edge', linewidth=1.1,color='slategray')
     ax1.plot(l_array,CDelta_bulk1, label="Cayley tree, center", linewidth=1.1,color='orchid')
-    #ax1.legend(fontsize=12)
-    #ax1.set_box_aspect(1)
     
     ax2.locator_params(nbins=5)
     ax2.xaxis.set_major_locator(MaxNLocator(integer=True))
     ax2.tick_params(labelsize=8)
-    #ax2.set_ylabel(r'$\Delta$',fontsize=26)
     ax2.set_xlabel(r'$M$',fontsize=8,labelpad=1)
     ax2.plot(l_array,Delta_edge2, label='\{8,3\} lattice, edge', linewidth=1.1,color='royalblue')
     ax2.plot(l_array,Delta_bulk2, label="\{8,3\} lattice, center", linewidth=1.1,color='firebrick')
     ax2.plot(l_array,CDelta_edge2, label='Cayley tree, edge', linewidth=1.1,color='slategray')
     ax2.plot(l_array,CDelta_bulk2, label="Cayley tree, center", linewidth=1.1,color='orchid')
     ax2.legend(fontsize=8)
-    #ax2.set_box_aspect(1)
     
     ax1.text(0,1.03,'a)', transform=ax1.transAxes, fontsize=10, fontstyle='oblique')
     ax2.text(0,1.03,'b)', transform=ax2.transAxes, fontsize=10, fontstyle='oblique')
@@ -440,7 +434,7 @@ def plot_various_M():       #Fig.4
     
     return 
 
-def plot_profile_on_effective_Cayley_tree(): #Fig.5
+def plot_profile_on_effective_Cayley_tree():
     
     "Calculution"
     l=100
@@ -472,7 +466,7 @@ def plot_profile_on_effective_Cayley_tree(): #Fig.5
     
     return
 
-def plot_comparison_profiles(): #Fig. 6
+def plot_comparison_profiles():
     
     "Calculution"
     l=11
@@ -516,7 +510,7 @@ def plot_comparison_profiles(): #Fig. 6
     
     return
 
-def compare_effective_trees():       #Fig.7
+def compare_effective_trees():
 
     "Calculation"
     q=2
@@ -568,24 +562,18 @@ def compare_effective_trees():       #Fig.7
     ax1.plot(r_sigma1, label=r"$\sigma$", linewidth=1.1,color='coral')
     ax1.plot(effCT1.Delta, linewidth=1.1, label="Cayley tree approximation", color='teal')
     ax1.plot(CT1.Delta, linewidth=1.1, label="Cayley tree", color='slategray')
-    #ax1.legend(fontsize=8)
     ax1.set_title(r"a)  \{8,3\} lattice, $\mu=2$",fontsize=10)
-    #ax1.set_box_aspect(1)
     
     ax2.locator_params(nbins=5)
     ax2.xaxis.set_major_locator(MaxNLocator(integer=True))
     ax2.tick_params(labelsize=8)
-    #ax2.set_ylabel(r'$\Delta$',fontsize=26)
     ax2.set_xlabel(r'Distance from the center',fontsize=8,labelpad=1)
     ax2.plot(r_Delta2, linewidth=1.1,color='royalblue')
     ax2.plot(r_sigma2, linewidth=1.1,color='coral')
     ax2.plot(effCT2.Delta, linewidth=1.1, color='teal')
     ax2.plot(CT2.Delta, linewidth=1.1, color='slategray')
     ax2.set_title(r"b)  \{7,3\} lattice, $\mu=0$",fontsize=10)
-    #ax2.set_box_aspect(1)
     fig.legend(fontsize=8,loc=(0.2,0.5))
-    # ax1.text(0,1.03,'a)', transform=ax1.transAxes, fontsize=10, fontstyle='oblique')
-    # ax2.text(0,1.03,'b)', transform=ax2.transAxes, fontsize=10, fontstyle='oblique')
 
     #plt.show()
     filename="effective_model_different_cases.pdf"
@@ -605,24 +593,11 @@ def hyperbolic_sketch():
     ax_b = fig.add_subplot(gs[0, 1])  # top-right
     ax_c = fig.add_subplot(gs[1, 1])  # bottom-right
     
-    # ----- Panel (a): draw the Cayley tree -----
-    # hypersample1=hbdg.centered_HL(4) 
-    # h_sample1=hbdg.HyperBdG(hypersample1,1,1,0)
-    # h_sample1.BdG_cycle()
-    
-    # #ax_a.set_title("Cayley tree")
-    # ax_a.set_axis_off()
-    # colormap=plt.cm.plasma
-    # G1 = nx.from_numpy_array(h_sample1.lattice_H)
-    # nx.draw(G1,pos=nx.shell_layout(G1,nlist=h_sample1.lattice_sample.shell_list,rotate=0),ax=ax_a,node_color=h_sample1.Delta, node_size=20, node_shape='.',cmap=colormap)
-
     nlayers = 6
     tiling = HyperbolicTiling(8, 3, nlayers, kernel="GR", mangle=0)
     plot_conformal_tiling(ax_a, tiling, 1, nlayers, squash=False, wrap=False)
     ax_a.set_title(r'$\{8,3\}$ lattice',fontsize=10)
-    # panel tag
-   # ax_a.text(0.01, 0.98, "(a)", transform=ax_a.transAxes, ha="left", va="top")
-    
+
     # ----- Panels (b) and (c): simple function plots -----
     x = np.linspace(0, 2, 400)
     
@@ -630,16 +605,11 @@ def hyperbolic_sketch():
     ax_b.plot(x, 1+np.exp(2*x),color='royalblue',linewidth=1.1)
     ax_b.set_ylim(ymin=-8,ymax=51)
 
-    #ax_b.set_ylabel(r'$\Delta$',fontsize=8)
+
     ax_b.set_xticks([])  # Remove x-axis ticks
     ax_b.set_yticks([])  # Remove y-axis ticks
     ax_b.set_title(r'$\Delta$',fontsize=8)
-    #ax_b.set_title("y = exp(x)")
-    #ax_b.set_xlabel("x")
-    #ax_b.set_ylabel("y")
-    #ax_b.text(0.01, 0.98, "(b)", transform=ax_b.transAxes, ha="left", va="top")
-    
-    # (c) y = e^{-x}
+
     ax_c.plot(x, 1-np.exp(2*x),color='royalblue',linewidth=1.1)
     ax_c.set_ylim(ymin=-50,ymax=10)
     ax_c.set_xticks([])  # Remove x-axis ticks
@@ -648,11 +618,6 @@ def hyperbolic_sketch():
     ax_c.set_xlabel(r'$\rho$',fontsize=8)
 
 
-    #ax_c.set_title("y = exp(-x)")
-    #ax_c.set_xlabel("x")
-    #ax_c.set_ylabel("y")
-    #ax_c.text(0.01, 0.98, "(c)", transform=ax_c.transAxes, ha="left", va="top")
-    
     ax_b.set_box_aspect(1)
     ax_c.set_box_aspect(1)
     
@@ -660,7 +625,6 @@ def hyperbolic_sketch():
     ax_a.set_ylim(-1.1, 1.1)
     ax_a.set_box_aspect(1)
     ax_a.set_axis_off()
-    #fig.patch.set_facecolor('#F9F9F9')
     ax_a.text(0.05,1.05,'a)', transform=ax_a.transAxes, fontsize=10, fontstyle='oblique')
     ax_b.text(-0.2,1.11,'b)', transform=ax_b.transAxes, fontsize=10, fontstyle='oblique')
     
@@ -689,9 +653,6 @@ def hyper_tree_comparison():
     crds = G1.center_coords    # get coordinates of cell centers
     p = G1.p                   # lattice parameter p
     
-    # color nodes by layer
-    #colors = [palette[G1.get_reflection_level(i) % len(generate_color_palette('Blues', 5))] for i in range(G1.length)]
-    #colors=generate_color_palette('Blues', 12)
     plot_graph(nbrs, crds, p, ax1)
 
     
@@ -699,9 +660,6 @@ def hyper_tree_comparison():
     nbrs = G2.get_nbrs_list()  # get neighbors
     crds = G2.center_coords    # get coordinates of cell centers
     p = G2.p                   # lattice parameter p
-    
-    # color nodes by layer
-    #colors = [palette[G2.get_reflection_level(i) % len(generate_color_palette('Blues', 5))] for i in range(G2.length)]
     
     plot_graph(nbrs, crds, p, ax2)
     
@@ -753,19 +711,6 @@ def plot_variance_on_q():
     h_sample3.BdG_cycle()
     r_Delta3, r_sigma3=h_sample3.get_radial_Delta()
     
-    # CT1=tree.Caylee_tree(q, l1, V, T, mu)
-    # CT1.BdG_cycle()
-    # r_CDelta1=CT1.Delta
-    
-    # hypersample3=hbdg.centered_HL(l2) 
-    # h_sample2=hbdg.HyperBdG(hypersample3,V,T,mu)
-    # h_sample2.BdG_cycle()
-    # r_Delta2, r_sigma2=h_sample2.get_radial_Delta()
-    
-    # CT2=tree.Caylee_tree(q, l2, V, T, mu)
-    # CT2.BdG_cycle()
-    # r_CDelta2=CT2.Delta
-    
     
     "Plots"
     fig, axs = plt.subplots(figsize=(3.4, 2.5), layout='constrained',dpi=1000)
@@ -790,12 +735,6 @@ def plot_variance_on_q():
     axs.set_title(r"Radial $\Delta$ and $\sigma$", fontsize=12)
     plt.legend(fontsize=8,loc="upper left")
     
-    #axs[1,0].legend(fontsize=8)
-
-    
-    # axs[0,0].text(-0.1,1.08,'a)', transform=axs[0,0].transAxes, fontsize=10, fontstyle='oblique')
-    # axs[0,0].set_box_aspect(1)
-
     #plt.show()
     
     filename="sigma_comparison.pdf"
@@ -805,15 +744,16 @@ def plot_variance_on_q():
 
 
 def main():
-    #plot_DoS_phasediag()                       #Fig.1
-    #plot_hyper_lattices()                      #Fig.2
-    #plot_slice_phase_diagram()                 #Fig.3
-    #plot_various_M()                           #Fig.4
-    #plot_profile_on_effective_Cayley_tree()    #Fig.5
-    #plot_comparison_profiles()                 #Fig.6
-    #compare_effective_trees()                  #Fig.7
-    #hyperbolic_sketch()
-    #hyper_tree_comparison()
-    plot_variance_on_q()
+    hyperbolic_sketch()                        #Fig.1
+    #plot_DoS_phasediag()                       #Fig.2
+    #hyper_tree_comparison()                    #Fig.3
+    #plot_hyper_lattices()                      #Fig.4
+    #plot_variance_on_q()                       #Fig.5
+    #plot_various_M()                           #Fig.6
+    #plot_slice_phase_diagram()                 #Fig.7
+    #plot_comparison_profiles()                 #Fig.8
+    #plot_profile_on_effective_Cayley_tree()    #Fig.9
+    #compare_effective_trees()                  #Fig.11
+
 
 main()

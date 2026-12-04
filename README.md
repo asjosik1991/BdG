@@ -1,8 +1,8 @@
-# Superconductivity on graphs
+## Superconductivity on graphs
 
 This repository contains Python code for solving the Bogoliubov–de Gennes (BdG) equations on various graphs, including fractal lattices, Cayley trees, and regular hyperbolic lattices, and for calculating relevant physical quantities, such as the superfluid density.
 
-## Related publications
+### Related publications
 
 The code in this repository was used to obtain results presented in the following articles:
 
@@ -17,7 +17,7 @@ The code in this repository was used to obtain results presented in the followin
    https://doi.org/10.1103/5glz-t49h
    Plotting functions are available in `hyperbolic lattices/article plots/ginzburg_plots.py`.
 
-## External libraries
+### External libraries
 
 The code uses the following Python packages: NumPy, SciPy, Matplotlib, NetworkX, and Hypertiling.
 

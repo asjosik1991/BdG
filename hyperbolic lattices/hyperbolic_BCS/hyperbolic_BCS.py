@@ -195,14 +195,13 @@ class BCS_hyper:
             vectors_down=vectors[:self.N,:]
                             
             if m==0:
-                #print("number of eigenstates for m=0", N_spec)
                 vectors_up=self.dm*self.V*vectors_up
             else:
                 vectors_up=self.dm*2*self.V*vectors_up
                     
             gap+=np.einsum(vectors_up, [0,1], vectors_down, [0,1], F_weight,[1],[0])
         
-        exp_array=1/self.dr*np.exp(self.rgrid)
+        exp_array=np.exp(self.rgrid)/(4*np.pi) #Note that there is no dr factor, since dr from normalization of vectors and dr from integration cancel each other 
         gap=exp_array*gap
         
         return gap
@@ -246,12 +245,12 @@ def plot_boundary_state(): #plot
     "Calculution"
     r_min = 0  # small radius near zero (to avoid singularity)
     r_max = 4     # "radius" of the hyperbolic disk
-    nr   = 100    # number of radial steps
+    nr   = 400    # number of radial steps
     rgrid = np.linspace(r_min, r_max, nr) 
 
     
     T=0.02
-    V=0.5
+    V=5
     e_min=-0.2
     e_max=0.2
     mu=2.3
@@ -261,7 +260,7 @@ def plot_boundary_state(): #plot
         print("test completed")
     else:
         print("no file found")
-        m_array=np.linspace(0.17,0.23,100)
+        m_array=np.linspace(0.17,0.23,600)
         disc=BCS_hyper(r_max, r_min, m_array, nr, V,T, mu, e_min, e_max)
         disc.BdG_cycle()
         Delta1=disc.Delta
